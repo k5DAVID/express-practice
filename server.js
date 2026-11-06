@@ -1,8 +1,10 @@
 require('dotenv').config();
 const express = require('express');
 const pool = require('./db');
+const cors = require('cors');
 
 const app = express();
+app.use(cors());
 app.use(express.json());
 
 app.get('/',(req, res) => {
@@ -46,6 +48,39 @@ app.post('/expenses', async (req, res) => {
     } catch (err) {
         console.log(err.message);
         res.status(500).json({ message: 'server error'});
+    }
+});
+
+app.delete('/expenses/:id', async (req, res) => {
+    try{
+        const result = await pool.query(
+            'DELETE FROM expenses WHERE id = $1 RETURNING *',
+            [req.params.id]
+        );
+        if (result.rows.length === 0){
+            return res.status(404).json({error: 'Expense not found'});
+        }
+        res.json({ message: 'Deleted' ,expense: result.rows[0]});
+    }catch (err){
+        console.error(err);
+        res.status(500).json({ error: 'server error'});
+    }
+});
+
+app.put('/expenses/:id', async (req, res) => {
+    try{
+        const { title, amount } = req.body;
+        const result = await pool.query(
+            'UPDATE expenses SET title = $1, amount = $2 WHERE id = $3 RETURNING *',
+            [title, amount, req.params.id]            
+        );
+        if (result.rows.length === 0){
+            return res.status(404).json({ error: 'expense not found'})            
+        }
+        res.json(result.rows[0]);
+    }catch (err){
+        console.error(err);
+        res.status(500).json({ error: 'server error' })
     }
 });
 
