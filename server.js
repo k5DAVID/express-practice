@@ -40,6 +40,12 @@ app.get('/expenses/:id', async (req, res) => {
 app.post('/expenses', async (req, res) => {
     try{
         const { title, amount } = req.body;
+        if (!title || title.trim() === '') {
+            return res.status(400).json({ error: "Title is required"});
+        }
+        if (typeof amount !== 'number' || amount <= 0){
+            return res.status(400).json({ error: 'Amount must be a positive number'});
+        }
         const result = await pool.query(
             'INSERT INTO expenses (title, amount) VALUES ($1, $2) RETURNING *',
             [title, amount]
@@ -70,6 +76,12 @@ app.delete('/expenses/:id', async (req, res) => {
 app.put('/expenses/:id', async (req, res) => {
     try{
         const { title, amount } = req.body;
+        if (!title || title.trim() === '') {
+            return res.status(400).json({ error: 'Title is required'});
+        }
+        if (typeof amount !== 'number' || amount <= 0){
+            return res.status(400).json({ error: 'Amount must be a positive number'})
+        }
         const result = await pool.query(
             'UPDATE expenses SET title = $1, amount = $2 WHERE id = $3 RETURNING *',
             [title, amount, req.params.id]            
