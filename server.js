@@ -17,7 +17,7 @@ app.get('/expenses', async (req, res) => {
         res.json(result.rows);
     } catch (err) {
         console.log(err.message);
-        res.status(500).json({ message: 'server error'})
+        res.status(500).json({ error: 'server error'})
     }
 });
 
@@ -28,12 +28,12 @@ app.get('/expenses/:id', async (req, res) => {
             [req.params.id]
         );
         if (result.rows.length === 0){
-            return res.status(404).json({ message: 'Expense not found'})
+            return res.status(404).json({ error: 'Expense not found'})
         }
         res.json(result.rows[0]);
     }catch (err){
         console.log(err.message);
-        res.status(500).json({ message: 'server error'});
+        res.status(500).json({ error: 'server error'});
     }
 });
 
@@ -53,7 +53,7 @@ app.post('/expenses', async (req, res) => {
         res.status(201).json(result.rows[0]);
     } catch (err) {
         console.log(err.message);
-        res.status(500).json({ message: 'server error'});
+        res.status(500).json({ error: 'server error'});
     }
 });
 
@@ -66,7 +66,7 @@ app.delete('/expenses/:id', async (req, res) => {
         if (result.rows.length === 0){
             return res.status(404).json({error: 'Expense not found'});
         }
-        res.json({ message: 'Deleted' ,expense: result.rows[0]});
+        res.json({ error: 'Deleted' ,expense: result.rows[0]});
     }catch (err){
         console.error(err);
         res.status(500).json({ error: 'server error'});
