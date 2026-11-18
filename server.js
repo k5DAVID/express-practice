@@ -2,8 +2,9 @@ require('dotenv').config();
 const express = require('express');
 const pool = require('./db');
 const cors = require('cors');
-
+const bcrypt = require('bcryptjs');
 const app = express();
+
 app.use(cors());
 app.use(express.json());
 
@@ -94,6 +95,30 @@ app.put('/expenses/:id', async (req, res) => {
         console.error(err);
         res.status(500).json({ error: 'server error' })
     }
+});
+
+app.post('/signup', async (req, res) => {
+    try{
+        const { email, password } = req.body;
+        if (!email || email.trim() === '') {
+            return res.status(400).json({ error: 'Email is required'});
+        }
+    if (!password || password.length < 6) {
+        return res.status(400).json({ error: 'password must be at least 6 characters'});
+    }
+    const hash = await bcrypt.hash(password, 10);
+    const result = await pool.query(
+        'INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email',
+        [email.trim(), hash]
+    );
+    res.status(201).json(result.rows[0]);
+    } catch (err) {
+        if (err.code === '23505'){
+            return res.status(409).json({ error: 'Email already registered'});
+        }
+        console.log(err.message);
+        res.status(500).json({ error: 'Server error'});
+    } 
 });
 
 app.listen(3000, () => {
