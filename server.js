@@ -3,6 +3,7 @@ const express = require('express');
 const pool = require('./db');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const app = express();
 
 app.use(cors());
@@ -119,6 +120,33 @@ app.post('/signup', async (req, res) => {
         console.log(err.message);
         res.status(500).json({ error: 'Server error'});
     } 
+});
+
+app.post('/login', async (req, res) => {
+    try{
+        const { email, password } = req.body;
+        if (!email || !password) {
+            return res.status(400).json({ error: "Email and password are required" })
+        }
+        const result = await pool.query(
+            'SELECT * FROM users WHERE email = $1',
+            [email.trim()]
+        );
+        const user = result.rows[0];
+        if (!user) {
+            return res.status(401).json({ error: 'Invalid email or password'});
+        }
+        const match = await bcrypt.compare(password, user.password_hash);
+        if (!match) {
+            return res.status(401).json({ error: 'Invalid email or password' });
+        }
+        const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: '1h' });
+res.json({ token });
+
+    } catch (err) {
+        console.log(err.message);
+        res.status(500).json({ error: 'Server error'});
+    }
 });
 
 app.listen(3000, () => {
