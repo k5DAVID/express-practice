@@ -30,7 +30,10 @@ app.get('/',(req, res) => {
 
 app.get('/expenses', auth, async (req, res) => {
     try {
-        const result = await pool.query('SELECT * FROM expenses ORDER BY id');
+        const result = await pool.query(
+            'SELECT * FROM expenses WHERE user_id = $1 ORDER BY id',
+        [req.userId]
+    );
         res.json(result.rows);
     } catch (err) {
         console.log(err.message);
@@ -38,11 +41,11 @@ app.get('/expenses', auth, async (req, res) => {
     }
 });
 
-app.get('/expenses/:id', async (req, res) => {
+app.get('/expenses/:id', auth, async (req, res) => {
     try{
         const result = await pool.query(
-            'SELECT * FROM expenses WHERE id = $1'
-            [req.params.id]
+            'SELECT * FROM expenses WHERE id = $1 AND user_id = $2',
+            [req.params.id, req.userId]
         );
         if (result.rows.length === 0){
             return res.status(404).json({ error: 'Expense not found'})
