@@ -9,11 +9,26 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+function auth(req, res, next) {
+    const header = req.headers.authorization;
+    if (!header) {
+        return res.status(401).json({ error: 'Token required'});
+    }
+    const token = header.split(' ')[1];
+    try{
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        req.userId = decoded.id;
+        next();
+    } catch (err) {
+        return res.status(401).json({ error: 'Invalid or expired token'});
+    }
+}
+
 app.get('/',(req, res) => {
     res.send('Hello from my first server!');
 });
 
-app.get('/expenses', async (req, res) => {
+app.get('/expenses', auth, async (req, res) => {
     try {
         const result = await pool.query('SELECT * FROM expenses ORDER BY id');
         res.json(result.rows);
