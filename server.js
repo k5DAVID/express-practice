@@ -57,7 +57,7 @@ app.get('/expenses/:id', auth, async (req, res) => {
     }
 });
 
-app.post('/expenses', async (req, res) => {
+app.post('/expenses', auth, async (req, res) => {
     try{
         const { title, amount } = req.body;
         if (!title || title.trim() === '') {
@@ -67,8 +67,8 @@ app.post('/expenses', async (req, res) => {
             return res.status(400).json({ error: 'Amount must be a positive number'});
         }
         const result = await pool.query(
-            'INSERT INTO expenses (title, amount) VALUES ($1, $2) RETURNING *',
-            [title, amount]
+            'INSERT INTO expenses (title, amount, user_id) VALUES ($1, $2, $3) RETURNING *',
+            [title, amount, req.userId]
         );
         res.status(201).json(result.rows[0]);
     } catch (err) {
@@ -77,11 +77,11 @@ app.post('/expenses', async (req, res) => {
     }
 });
 
-app.delete('/expenses/:id', async (req, res) => {
+app.delete('/expenses/:id', auth, async (req, res) => {
     try{
         const result = await pool.query(
-            'DELETE FROM expenses WHERE id = $1 RETURNING *',
-            [req.params.id]
+            'DELETE FROM expenses WHERE id = $1 AND user_id = $2 RETURNING *',
+            [req.params.id, req.userId]
         );
         if (result.rows.length === 0){
             return res.status(404).json({error: 'Expense not found'});
@@ -93,7 +93,7 @@ app.delete('/expenses/:id', async (req, res) => {
     }
 });
 
-app.put('/expenses/:id', async (req, res) => {
+app.put('/expenses/:id', auth, async (req, res) => {
     try{
         const { title, amount } = req.body;
         if (!title || title.trim() === '') {
@@ -103,8 +103,8 @@ app.put('/expenses/:id', async (req, res) => {
             return res.status(400).json({ error: 'Amount must be a positive number'})
         }
         const result = await pool.query(
-            'UPDATE expenses SET title = $1, amount = $2 WHERE id = $3 RETURNING *',
-            [title, amount, req.params.id]            
+            'UPDATE expenses SET title = $1, amount = $2 WHERE id = $3 AND user_id = $4 RETURNING *',
+            [title, amount, req.params.id, req.userId]            
         );
         if (result.rows.length === 0){
             return res.status(404).json({ error: 'expense not found'})            
