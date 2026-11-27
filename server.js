@@ -122,8 +122,8 @@ app.post('/signup', async (req, res) => {
         if (!email || email.trim() === '') {
             return res.status(400).json({ error: 'Email is required'});
         }
-    if (!password || password.length < 6) {
-        return res.status(400).json({ error: 'password must be at least 6 characters'});
+    if (!password || password.length < 8 || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
+        return res.status(400).json({ error: 'password must be at least 8 characters and include a capital letter and a number' });
     }
     const hash = await bcrypt.hash(password, 10);
     const result = await pool.query(
