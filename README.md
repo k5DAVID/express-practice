@@ -1,5 +1,5 @@
 # Expense Tracker API
-Live server: https://express-prcactice-jrje.onrender.com (the free host sleeps when idle, so the first request can take up to a minute to wake it).
+Live server: https://express-practice-jrje.onrender.com (the free host sleeps when idle, so the first request can take up to a minute to wake it).
 
 ## Features
 
