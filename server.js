@@ -5,8 +5,12 @@ const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const app = express();
+const allowedOrigins = [
+    'https://expense-client-umber.vercel.app',
+    'http://localhost:5173',
+];
 
-app.use(cors());
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
 function auth(req, res, next) {
