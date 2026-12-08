@@ -1,3 +1,4 @@
+
 fetch('http://localhost:3000/expenses/2', {
     method: 'PUT',
     headers: {'Content-Type' : 'application/json'},
