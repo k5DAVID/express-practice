@@ -63,16 +63,19 @@ app.get('/expenses/:id', auth, async (req, res) => {
 
 app.post('/expenses', auth, async (req, res) => {
     try{
-        const { title, amount } = req.body;
+        const { title, amount, expense_date } = req.body;
         if (!title || title.trim() === '') {
             return res.status(400).json({ error: "Title is required"});
         }
         if (typeof amount !== 'number' || amount <= 0){
             return res.status(400).json({ error: 'Amount must be a positive number'});
         }
+        if (expense_date && !/^\d{4}-\d{2}-\d{2}$/.test(expense_date)) {
+            return res.status(400).json({ error: 'Date must be YYYY-MM-DD' });
+        }
         const result = await pool.query(
-            'INSERT INTO expenses (title, amount, user_id) VALUES ($1, $2, $3) RETURNING *',
-            [title, amount, req.userId]
+            'INSERT INTO expenses (title, amount, user_id, expense_date) VALUES ($1, $2, $3, COALESCE($4, CURRENT_DATE)) RETURNING *',
+            [title, amount, req.userId, expense_date || null]
         );
         res.status(201).json(result.rows[0]);
     } catch (err) {
