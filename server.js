@@ -34,9 +34,13 @@ app.get('/',(req, res) => {
 
 app.get('/expenses', auth, async (req, res) => {
     try {
+        const { month } = req.query;
+        if (month && !/^\d{4}-\d{2}$/.test(month)) {
+            return res.status(400).json({ error:'Month must be YYYY-MM'})
+        }
         const result = await pool.query(
-            'SELECT * FROM expenses WHERE user_id = $1 ORDER BY id',
-        [req.userId]
+            "SELECT * FROM expenses WHERE user_id = $1 AND ($2::text is NULL OR to_char(expense_date, 'YYYY-MM') =$2::text) ORDER BY id",
+        [req.userId, month || null]
     );
         res.json(result.rows);
     } catch (err) {
